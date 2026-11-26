@@ -1,0 +1,2194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modes of Convergence, LLN and CLT</title>
+
+<script>
+window.MathJax = {
+    tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+    }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 35px 20px;
+    background: #eaf1f7;
+    color: #263b50;
+    font-family: Arial, Helvetica, sans-serif;
+    line-height: 1.7;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+}
+
+h1, h2, h3, h4 {
+    color: #29445c;
+}
+
+h1 {
+    font-size: 2.3rem;
+    line-height: 1.3;
+}
+
+h2 {
+    font-size: 2rem;
+    margin-top: 48px;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+
+h3 {
+    font-size: 1.45rem;
+}
+
+p {
+    margin: 13px 0;
+}
+
+.intro {
+    font-size: 1.08rem;
+    color: #526b80;
+}
+
+.card {
+    background: #ffffff;
+    border: 1px solid #d5e1ec;
+    border-radius: 12px;
+    padding: 25px;
+    margin: 25px 0;
+    box-shadow: 0 3px 10px rgba(38,59,80,.045);
+}
+
+.formula-box {
+    background: #ffffff;
+    border: 1px solid #d5e1ec;
+    border-left: 4px solid #3b617f;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    overflow-x: auto;
+}
+
+.formula-title {
+    font-weight: bold;
+    color: #29445c;
+    margin-bottom: 12px;
+}
+
+.nav-shortcut {
+    display: inline-block;
+    margin: 10px 8px 10px 0;
+    padding: 10px 17px;
+    border-radius: 8px;
+    background: #29445c;
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    transition: .2s;
+}
+
+.nav-shortcut:hover {
+    background: #3b617f;
+    transform: translateY(-2px);
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    background: white;
+    margin: 18px 0;
+    font-size: 14px;
+}
+
+th, td {
+    border: 1px solid #d5e1ec;
+    padding: 12px;
+    text-align: left;
+}
+
+th {
+    background: #eaf1f7;
+    color: #29445c;
+}
+
+.formula-note {
+    color: #657d91;
+    font-size: .92rem;
+}
+
+input, select {
+    border: 1px solid #cbd8e4;
+    border-radius: 7px;
+    padding: 10px;
+    color: #263b50;
+    background: #fbfdff;
+    font-size: 14px;
+}
+
+button {
+    background: #29445c;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 11px 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: #3b617f;
+    transform: translateY(-2px);
+}
+
+.control-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(190px,1fr));
+    gap: 18px;
+    margin: 20px 0;
+}
+
+.control {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.result-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+    gap: 15px;
+    margin: 20px 0;
+}
+
+.metric {
+    background: #f5f8fb;
+    border: 1px solid #d5e1ec;
+    padding: 17px;
+    border-radius: 9px;
+}
+
+.metric-label {
+    color: #647b90;
+    font-size: .9rem;
+}
+
+.metric-value {
+    color: #29445c;
+    font-size: 1.45rem;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+.chart-container {
+    position: relative;
+    height: 320px;
+    width: 100%;
+    margin: 20px 0;
+}
+
+canvas {
+    width: 100%;
+    height: 100%;
+    background: #ffffff;
+    border: 1px solid #d5e1ec;
+    border-radius: 8px;
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin: 10px 0;
+    font-size: .9rem;
+}
+
+.legend span::before {
+    content: "";
+    display: inline-block;
+    width: 13px;
+    height: 13px;
+    margin-right: 7px;
+    border-radius: 3px;
+    background: var(--legend-color);
+}
+
+.status {
+    background: #f5f8fb;
+    border: 1px solid #d5e1ec;
+    padding: 16px;
+    border-radius: 8px;
+    margin: 15px 0;
+}
+
+.note {
+    color: #647b90;
+    font-size: .92rem;
+}
+
+footer {
+    text-align: center;
+    margin: 50px 0 15px;
+    color: #71869a;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+section {
+    scroll-margin-top: 20px;
+}
+
+@media(max-width:600px) {
+    body {
+        padding: 20px 12px;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    h2 {
+        font-size: 1.6rem;
+    }
+
+    .card {
+        padding: 17px;
+    }
+
+    .chart-container {
+        height: 260px;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+    <h1>Modes of Convergence in Probability Theory and Bayesian Inference</h1>
+    <p class="intro">
+        Law of Large Numbers, Central Limit Theorem,
+        and the mathematical role of the square-root
+        normalization.
+    </p>
+
+    <nav>
+        <a class="nav-shortcut" href="#part2">Part 2: Conditional Probability & Bayes Theorem ↓</a>
+    </nav>
+</header>
+
+<section id="convergence">
+<h2> <u>The Main Modes of Convergence</u></h2>
+
+<p>
+In probability theory, convergence describes how a sequence
+of random variables approaches a limiting random variable
+or a constant.
+Unlike deterministic sequences, random variables require
+different notions of convergence because their values
+depend on random outcomes.
+</p>
+
+<div class="card">
+<h3>Convergence in Probability</h3>
+
+<p>
+A sequence Xₙ converges in probability to X if, for every
+ε greater than zero, the probability of a deviation larger
+than ε approaches zero.
+</p>
+
+<div class="formula-box">
+    \[
+        \lim_{n\to\infty}
+        P(|X_n-X|>\varepsilon)=0
+    \]
+    \[
+        X_n\xrightarrow{P}X
+    \]
+</div>
+
+<p>
+This means that large deviations become increasingly
+unlikely. It does not require every sample path to converge.
+</p>
+
+<p><strong>Main role:</strong> Weak Law of Large Numbers,
+consistency of estimators, and many asymptotic results.
+</p>
+</div>
+
+<div class="card">
+<h3>Almost Sure Convergence</h3>
+
+<p>
+A sequence converges almost surely if the probability
+that the entire sequence converges to the limiting
+random variable is equal to one.
+</p>
+
+<div class="formula-box">
+    \[
+        P\left(
+        \lim_{n\to\infty}X_n=X
+        \right)=1
+    \]
+    \[
+        X_n\xrightarrow{a.s.}X
+    \]
+</div>
+
+<p>
+This describes convergence along almost every possible
+sample path.
+</p>
+
+<p><strong>Main role:</strong> Strong Law of Large Numbers
+and pathwise convergence results.
+</p>
+</div>
+
+<div class="card">
+<h3>Mean-Square Convergence (L²)</h3>
+
+<p>
+A sequence converges in mean square if its expected
+squared difference from the limiting variable tends to zero.
+</p>
+
+<div class="formula-box">
+    \[
+        E[(X_n-X)^2]\longrightarrow 0
+    \]
+    \[
+        X_n\xrightarrow{L^2}X
+    \]
+</div>
+
+<p>
+It directly controls the expected squared error and is
+therefore particularly useful in estimation theory.
+</p>
+
+<p><strong>Main role:</strong> quantitative forms of the
+Law of Large Numbers, minimum mean-square error estimation,
+and convergence of stochastic approximations.
+</p>
+</div>
+
+<div class="card">
+<h3>Convergence in Distribution</h3>
+
+<p>
+A sequence converges in distribution if its cumulative
+distribution functions converge at every continuity
+point of the limiting distribution.
+</p>
+
+<div class="formula-box">
+    \[
+        F_{X_n}(x)\longrightarrow F_X(x)
+    \]
+    \[
+        X_n\xrightarrow{d}X
+    \]
+</div>
+
+<p>
+It describes convergence of probability distributions
+rather than convergence of individual values.
+</p>
+
+<p><strong>Main role:</strong> Central Limit Theorem,
+asymptotic normality, and limiting distributions of
+statistical estimators.
+</p>
+</div>
+
+<h3>Comparison of the four modes</h3>
+
+<div style="overflow-x:auto;">
+<table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>Mathematical condition</th>
+<th>Main interpretation</th>
+<th>Important result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>In probability</td>
+<td>Probability of fixed deviations tends to zero</td>
+<td>Large errors become unlikely</td>
+<td>Weak LLN</td>
+</tr>
+<tr>
+<td>Almost surely</td>
+<td>Probability of pathwise convergence is one</td>
+<td>Almost every path converges</td>
+<td>Strong LLN</td>
+</tr>
+<tr>
+<td>Mean square</td>
+<td>Expected squared error tends to zero</td>
+<td>Quadratic estimation error vanishes</td>
+<td>Variance-based LLN</td>
+</tr>
+<tr>
+<td>In distribution</td>
+<td>CDFs converge at continuity points</td>
+<td>Distributions approach a limit</td>
+<td>CLT</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2> Relationships Between Convergence Modes</h2>
+
+<p>
+The four modes are related by several implications.
+However, these implications are not generally reversible.
+</p>
+
+<div class="formula-box">
+    \[
+        X_n\xrightarrow{a.s.}X
+        \quad\Longrightarrow\quad
+        X_n\xrightarrow{P}X
+    \]
+</div>
+
+<div class="formula-box">
+    \[
+        X_n\xrightarrow{L^2}X
+        \quad\Longrightarrow\quad
+        X_n\xrightarrow{P}X
+    \]
+</div>
+
+<div class="formula-box">
+    \[
+        X_n\xrightarrow{P}X
+        \quad\Longrightarrow\quad
+        X_n\xrightarrow{d}X
+    \]
+</div>
+
+<p>
+The implications from almost sure convergence and
+mean-square convergence to convergence in probability
+can be established using probability inequalities.
+For example, Markov's inequality gives:
+</p>
+
+<div class="formula-box">
+    \[
+        P(|X_n-X|>\varepsilon)
+        \leq
+        \frac{E[(X_n-X)^2]}{\varepsilon^2}
+    \]
+</div>
+
+<p>
+Therefore, if the expected squared error tends to zero,
+the probability of a fixed deviation must also tend to zero.
+</p>
+
+<div class="status">
+<strong>Important:</strong> Convergence in distribution
+is the weakest of these four notions in general.
+It does not imply convergence in probability, and
+convergence in probability does not necessarily imply
+almost sure or mean-square convergence.
+</div>
+</section>
+
+<section id="lln">
+<h2><u>Law of Large Numbers (LLN)</u></h2>
+
+<p>
+The Law of Large Numbers explains why sample averages
+become increasingly close to the theoretical mean as
+the number of observations grows.
+</p>
+
+<p>
+Let X₁, X₂, ..., Xₙ be independent and identically
+distributed random variables with finite mean μ.
+Their sample average is:
+</p>
+
+<div class="formula-box">
+    \[
+        \overline X_n=
+        \frac{1}{n}\sum_{i=1}^{n}X_i
+    \]
+</div>
+
+<h3>Weak Law of Large Numbers</h3>
+
+<p>
+Under suitable assumptions, the sample average converges
+to the population mean in probability:
+</p>
+
+<div class="formula-box">
+    \[
+        \overline X_n\xrightarrow{P}\mu
+    \]
+</div>
+
+<h3>Strong Law of Large Numbers</h3>
+
+<p>
+Under the assumptions of the strong law, such as
+independent and identically distributed observations
+with finite expected absolute value, the convergence
+holds almost surely:
+</p>
+
+<div class="formula-box">
+    \[
+        \overline X_n\xrightarrow{a.s.}\mu
+    \]
+</div>
+
+<h3>Mean-Square Version</h3>
+
+<p>
+If the variables have finite variance σ², independence
+gives:
+</p>
+
+<div class="formula-box">
+    \[
+        E[\overline X_n]=\mu
+    \]
+    \[
+        \operatorname{Var}(\overline X_n)
+        =\frac{\sigma^2}{n}
+    \]
+    \[
+        E[(\overline X_n-\mu)^2]
+        =\frac{\sigma^2}{n}\longrightarrow0
+    \]
+</div>
+
+<p>
+This proves mean-square convergence to μ.
+</p>
+</section>
+
+<section id="clt">
+<h2> <u>Central Limit Theorem (CLT)</u></h2>
+
+<p>
+The Central Limit Theorem describes the limiting
+distribution of standardized sums of independent
+random variables.
+</p>
+
+<p>
+For independent and identically distributed observations
+with finite mean μ and finite, positive variance σ²:
+</p>
+
+<div class="formula-box">
+    \[
+        \frac{\sum_{i=1}^{n}X_i-n\mu}
+        {\sigma\sqrt n}
+        \xrightarrow{d}N(0,1)
+    \]
+</div>
+
+<p>
+Equivalently, for the sample average:
+</p>
+
+<div class="formula-box">
+    \[
+        \frac{\sqrt n(\overline X_n-\mu)}{\sigma}
+        \xrightarrow{d}N(0,1)
+    \]
+</div>
+
+<p>
+The original observations do not need to be normally
+distributed. Under the assumptions of the theorem,
+their standardized average becomes approximately normal
+as the sample size increases.
+</p>
+
+<h3>Why is this important?</h3>
+
+<ul>
+    <li>It justifies normal approximations for sample means.</li>
+    <li>It provides the theoretical foundation for many confidence intervals.</li>
+    <li>It is used in hypothesis testing.</li>
+    <li>It explains the asymptotic normality of many estimators.</li>
+</ul>
+</section>
+
+<section id="sqrt-n">
+<h2> <u> Does √n Appear?</u></h2>
+
+<p>
+The square-root normalization comes from the behavior
+of variance when independent random variables are added.
+</p>
+
+<p>
+Let X₁, ..., Xₙ be independent observations with common
+mean μ and variance σ².
+Define their sum:
+</p>
+
+<div class="formula-box">
+    \[
+        S_n=\sum_{i=1}^{n}X_i
+    \]
+</div>
+
+<p>By linearity of expectation:</p>
+
+<div class="formula-box">
+    \[
+        E[S_n]=n\mu
+    \]
+</div>
+
+<p>
+By independence, the covariance terms vanish and
+the variance is additive:
+</p>
+
+<div class="formula-box">
+    \[
+        \operatorname{Var}(S_n)
+        =
+        \sum_{i=1}^{n}\operatorname{Var}(X_i)
+        =
+        n\sigma^2
+    \]
+</div>
+
+<p>
+Since standard deviation is the square root of variance:
+</p>
+
+<div class="formula-box">
+    \[
+        \operatorname{SD}(S_n)=\sigma\sqrt n
+    \]
+</div>
+
+<p>
+For the sample average, dividing by n gives:
+</p>
+
+<div class="formula-box">
+    \[
+        \operatorname{Var}(\overline X_n)
+        =
+        \frac{\sigma^2}{n}
+    \]
+    \[
+        \operatorname{SD}(\overline X_n)
+        =
+        \frac{\sigma}{\sqrt n}
+    \]
+</div>
+
+<p>
+This is the reason why the sample mean becomes more
+stable as the sample size increases.
+</p>
+
+<h3>What happens without independence?</h3>
+
+<p>
+For dependent random variables, the variance of a sum
+contains covariance terms:
+</p>
+
+<div class="formula-box">
+    \[
+        \operatorname{Var}(S_n)=
+        \sum_{i=1}^{n}\operatorname{Var}(X_i)
+        +
+        2\sum_{i<j}\operatorname{Cov}(X_i,X_j)
+    \]
+</div>
+
+<p>
+If the covariance terms are positive, the total variance
+can grow faster than under independence. Negative
+covariances can reduce it.
+</p>
+
+<p>
+Therefore, the square-root scaling is not automatic
+for dependent observations. It requires suitable
+conditions on their dependence structure.
+</p>
+
+<h3>Connection with statistical inference</h3>
+
+<p>
+When the population variance is known, an approximate
+confidence interval for the population mean is:
+</p>
+
+<div class="formula-box">
+    \[
+        \overline X_n
+        \pm
+        z_{1-\alpha/2}
+        \frac{\sigma}{\sqrt n}
+    \]
+</div>
+
+<p>
+The standard error σ/√n measures the sampling
+variability of the sample mean.
+</p>
+
+<p>
+To reduce the standard error by a factor of two,
+we generally need approximately four times as many
+independent observations.
+</p>
+</section>
+
+<section id="simulation">
+<h2> <u>Interactive Simulation</u></h2>
+
+<p>
+The following experiment illustrates the Law of Large
+Numbers and the Central Limit Theorem using simulated
+independent observations from a standard normal
+distribution.
+</p>
+
+<div class="card">
+<h3>Simulation Parameters</h3>
+
+<div class="control-grid">
+    <div class="control">
+        <label for="sampleSize">Sample size (n)</label>
+        <select id="sampleSize">
+            <option value="10">10</option>
+            <option value="30">30</option>
+            <option value="50">50</option>
+            <option value="100" selected>100</option>
+            <option value="300">300</option>
+            <option value="500">500</option>
+            <option value="1000">1000</option>
+        </select>
+    </div>
+
+    <div class="control">
+        <label for="experiments">Number of experiments</label>
+        <select id="experiments">
+            <option value="500">500</option>
+            <option value="1000" selected>1000</option>
+            <option value="3000">3000</option>
+            <option value="5000">5000</option>
+        </select>
+    </div>
+
+    <div class="control">
+        <label for="distribution">Distribution</label>
+        <select id="distribution">
+            <option value="normal">Normal</option>
+            <option value="uniform">Uniform (-√3, √3)</option>
+            <option value="exponential">Exponential (mean 1)</option>
+        </select>
+    </div>
+</div>
+
+<button onclick="runSimulation()">Run Simulation</button>
+<button onclick="resetSimulation()" style="margin-left:8px;">
+    Reset
+</button>
+</div>
+
+<div id="simulationResults" style="display:none;">
+    <div class="card">
+        <h3>Simulation Summary</h3>
+        <div id="simulationMetrics" class="result-grid"></div>
+    </div>
+
+    <div class="card">
+        <h3>Distribution of Sample Means</h3>
+        <p>
+            Each experiment generates n observations and
+            calculates their sample mean. Repeating the
+            experiment gives an empirical sampling distribution.
+        </p>
+        <div class="chart-container">
+            <canvas id="meansChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Distribution of Standardized Sums</h3>
+        <p>
+            The standardized sum is calculated as:
+        </p>
+        <div class="formula-box">
+            \[
+                Z_n=
+                \frac{S_n-n\mu}{\sigma\sqrt n}
+            \]
+        </div>
+        <p>
+            According to the CLT, its distribution should
+            approach the standard normal distribution.
+        </p>
+        <div class="chart-container">
+            <canvas id="standardChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card">
+        <h3>Interpretation</h3>
+        <div id="simulationInterpretation"></div>
+    </div>
+</div>
+
+</section>
+
+<section>
+<h2> Final Conclusions</h2>
+
+<p>
+The four modes of convergence provide different
+mathematical descriptions of the behavior of random
+sequences. The Weak and Strong Laws of Large Numbers
+explain the convergence of empirical averages, while
+the Central Limit Theorem describes the limiting
+distribution of standardized sums.
+</p>
+
+<p>
+The factor √n appears because independent variances
+add linearly, while standard deviations grow as the
+square root of the sample size. This scaling is central
+to the normal approximation, standard errors,
+confidence intervals, and many hypothesis tests.
+</p>
+
+<p>
+Together, these results establish the mathematical
+foundations of statistical estimation and inference.
+They explain why larger samples generally produce
+more stable estimates and why normal approximations
+are so widely used in statistics.
+</p>
+</section>
+
+
+<section id="part2" class="bayes-section">
+  <style>
+    .bayes-section {
+      color: #263b50;
+      line-height: 1.7;
+      margin: 55px auto;
+      max-width: 1100px;
+      padding: 25px;
+    }
+
+    .bayes-section h2 {
+      color: #29445c;
+      font-size: 2rem;
+      margin-top: 35px;
+      margin-bottom: 18px;
+    }
+
+    .bayes-section h3 {
+      color: #3b617f;
+      font-size: 1.4rem;
+      margin-top: 25px;
+    }
+
+    .bayes-section p {
+      margin: 12px 0;
+    }
+
+    .bayes-section .bayes-card {
+      background: #fff;
+      border: 1px solid #d5e1ec;
+      border-radius: 12px;
+      padding: 22px;
+      margin: 22px 0;
+      box-shadow: 0 3px 10px rgba(38, 59, 80, 0.05);
+    }
+
+    .bayes-section .formula {
+      background: #fff;
+      border: 1px solid #d5e1ec;
+      border-left: 4px solid #3b617f;
+      border-radius: 8px;
+      padding: 18px;
+      margin: 20px 0;
+      text-align: center;
+      overflow-x: auto;
+    }
+
+    .bayes-section .example {
+      background: #f5f9fc;
+      border: 1px solid #d5e1ec;
+      border-radius: 10px;
+      padding: 18px;
+      margin: 18px 0;
+    }
+
+    .bayes-section .highlight {
+      color: #245d8c;
+      font-weight: 600;
+    }
+
+    .bayes-section .bayes-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin: 20px 0;
+    }
+
+    .bayes-section .control {
+      background: #f5f9fc;
+      border: 1px solid #d5e1ec;
+      padding: 15px;
+      border-radius: 9px;
+    }
+
+    .bayes-section label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .bayes-section input[type="range"] {
+      width: 100%;
+      accent-color: #3b617f;
+    }
+
+    .bayes-section .result {
+      background: #edf5fb;
+      border: 1px solid #cbddea;
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 20px;
+    }
+
+    .bayes-section .result strong {
+      color: #245d8c;
+    }
+
+    .bayes-section table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 18px 0;
+      background: white;
+    }
+
+    .bayes-section th,
+    .bayes-section td {
+      border: 1px solid #d5e1ec;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .bayes-section th {
+      background: #edf3f8;
+      color: #29445c;
+    }
+
+    .bayes-section .bar-track {
+      height: 17px;
+      background: #e3ebf2;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 8px 0 14px;
+    }
+
+    .bayes-section .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #477da5;
+      transition: width 0.25s ease;
+    }
+
+    @media (max-width: 700px) {
+      .bayes-section {
+        padding: 12px;
+      }
+
+      .bayes-section .bayes-controls {
+        grid-template-columns: 1fr;
+      }
+
+      .bayes-section table {
+        font-size: 0.88rem;
+      }
+    }
+  </style>
+
+  <h1> Conditional Probability and Bayesian Inference</h1>
+
+  <p>
+    In probability theory, we often study the probability of an event without
+    knowing whether another event has occurred. In many practical situations,
+    however, information about one event changes the probability assigned to
+    another. This leads to the concept of <strong>conditional probability</strong>.
+  </p>
+
+  <p>
+    Conditional probability is also fundamental in statistics. It allows us
+    to describe relationships between variables, construct statistical models,
+    and reason about unknown quantities after observing data.
+    One of its most important applications is <strong>Bayesian inference</strong>,
+    which uses Bayes' theorem to update probabilities in light of new evidence.
+  </p>
+
+  <!-- CONDITIONAL PROBABILITY -->
+
+  <h2> Conditional Probability</h2>
+
+  <p>
+    Let A and B be two events in a probability space, with P(B) greater than
+    zero. The conditional probability of A given B is the probability that A
+    occurs under the assumption that B has already occurred.
+  </p>
+
+  <div class="formula">
+    \[
+      P(A\mid B)=\frac{P(A\cap B)}{P(B)}
+    \]
+  </div>
+
+  <p>
+    Here:
+  </p>
+  <ul>
+    <li>\(P(A\mid B)\) is the probability of A given B;</li>
+    <li>\(P(A\cap B)\) is the probability that both A and B occur;</li>
+    <li>\(P(B)\) is the probability of the conditioning event B.</li>
+  </ul>
+
+  <p>
+    The condition B changes the reference population: instead of considering
+    all possible outcomes, we restrict attention to outcomes in B.
+    We then measure the fraction of those outcomes that also belong to A.
+  </p>
+
+  <div class="bayes-card">
+    <h3>Example: students and examinations</h3>
+    <p>
+      Suppose a class contains 100 students. Of these, 60 study regularly,
+      40 pass an examination, and 30 both study regularly and pass.
+    </p>
+    <ul>
+      <li>Event A: a randomly selected student passes.</li>
+      <li>Event B: a randomly selected student studies regularly.</li>
+    </ul>
+    <p>
+      The probability of passing, given that the student studies regularly, is:
+    </p>
+    <div class="formula">
+      \[
+        P(A\mid B)=\frac{30/100}{60/100}
+        =\frac{30}{60}=0.5
+      \]
+    </div>
+    <p>
+      Therefore, 50% of the students who study regularly pass the examination.
+      Notice that this is different from the unconditional probability of
+      passing, which is 40%.
+    </p>
+  </div>
+
+  <h3>Conditional probability in probability theory</h3>
+
+  <p>
+    In probability theory, conditional probability is a mathematical operation
+    that allows us to describe how events are related. It is used to derive
+    important results such as the multiplication rule:
+  </p>
+
+  <div class="formula">
+    \[
+      P(A\cap B)=P(A\mid B)P(B)
+    \]
+  </div>
+
+  <p>
+    It also leads to the law of total probability. If
+    \(B_1,\ldots,B_k\) form a partition of the sample space, then:
+  </p>
+
+  <div class="formula">
+    \[
+      P(A)=\sum_{i=1}^{k}P(A\mid B_i)P(B_i)
+    \]
+  </div>
+
+  <p>
+    This formula decomposes the probability of A into the contributions
+    associated with mutually exclusive and exhaustive cases.
+  </p>
+
+  <h3>Conditional probability in statistics</h3>
+
+  <p>
+    In statistics, conditional probabilities are used to describe the
+    relationship between random variables. For example, we may study the
+    probability of a disease given a patient's age, or the probability of
+    purchasing a product given a customer's characteristics.
+  </p>
+
+  <p>
+    Conditional distributions are particularly important in regression and
+    predictive modelling. A statistical model often attempts to estimate
+    quantities such as \(P(Y\mid X=x)\), describing the distribution of an
+    outcome Y for a given value of a predictor X.
+  </p>
+
+  <p>
+    Conditional probability does not automatically imply causation.
+    Observing that two events are statistically associated does not prove
+    that one event causes the other. Other variables may influence both.
+  </p>
+
+  <div class="bayes-card">
+    <h3>Interactive conditional probability example</h3>
+    <p>
+      Change the probability of B and the probability of the intersection
+      \(A\cap B\). The calculator shows the resulting conditional probability.
+      The intersection must be no larger than either event's probability.
+    </p>
+
+    <div class="bayes-controls">
+      <div class="control">
+        <label for="cpB">P(B): <span id="cpBValue">0.60</span></label>
+        <input id="cpB" type="range" min="0.05" max="1" step="0.01" value="0.60">
+      </div>
+      <div class="control">
+        <label for="cpIntersection">P(A ∩ B): <span id="cpIntersectionValue">0.30</span></label>
+        <input id="cpIntersection" type="range" min="0" max="0.60" step="0.01" value="0.30">
+      </div>
+    </div>
+
+    <div class="result">
+      \[
+        P(A\mid B)=\frac{P(A\cap B)}{P(B)}
+      \]
+      <p id="cpResult"></p>
+      <div class="bar-track">
+        <div class="bar-fill" id="cpBar"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BAYES THEOREM -->
+
+  <h2> Bayes' Theorem</h2>
+
+  <p>
+    Conditional probability describes how probabilities change when we
+    restrict our attention to an event. Bayes' theorem reverses the direction
+    of conditioning: it allows us to calculate the probability of a hypothesis
+    after observing evidence.
+  </p>
+
+  <p>
+    Suppose A is a hypothesis and B is observed evidence. Bayes' theorem
+    expresses the probability of A given B in terms of the probability of B
+    given A and the prior probability of A.
+  </p>
+
+  <div class="formula">
+    \[
+      P(A\mid B)=
+      \frac{P(B\mid A)P(A)}{P(B)}
+    \]
+  </div>
+
+  <p>
+    The denominator can be calculated using the law of total probability:
+  </p>
+
+  <div class="formula">
+    \[
+      P(B)=P(B\mid A)P(A)+P(B\mid A^c)P(A^c)
+    \]
+  </div>
+
+  <p>
+    Therefore, Bayes' theorem combines information about how likely the
+    evidence is under different hypotheses with our probabilities for those
+    hypotheses before observing the evidence.
+  </p>
+
+  <h3>The three fundamental components of Bayesian inference</h3>
+
+  <div class="bayes-card">
+    <h3>1. Prior probability</h3>
+    <p>
+      The <strong>prior probability</strong> represents our uncertainty about
+      a hypothesis before observing the current data. It is written as
+      \(P(A)\) in the event-based formulation.
+    </p>
+    <p>
+      A prior can be based on previous experiments, scientific knowledge,
+      historical observations, or a deliberately chosen mathematical
+      assumption. It expresses what is considered plausible before the new
+      evidence is incorporated.
+    </p>
+    <p>
+      For example, if a disease affects approximately 1% of a population,
+      the probability that a randomly selected individual has the disease
+      before testing may be set to 0.01.
+    </p>
+  </div>
+
+  <div class="bayes-card">
+    <h3> Likelihood</h3>
+    <p>
+      The <strong>likelihood</strong> describes how compatible the observed
+      evidence is with a particular hypothesis or parameter value.
+    </p>
+    <p>
+      In the event-based formulation, it is represented by \(P(B\mid A)\):
+      the probability of observing B if A is true.
+    </p>
+    <p>
+      In statistical modelling, if data \(D\) are observed and a model has
+      parameter \(\theta\), the likelihood function is:
+    </p>
+    <div class="formula">
+      \[
+        L(\theta\mid D)=P(D\mid\theta)
+      \]
+    </div>
+    <p>
+      For continuous observations, the corresponding expression is a
+      probability density evaluated at the observed data. A likelihood is
+      not generally a probability distribution over the parameter: it is
+      a function of the parameter with the data held fixed.
+    </p>
+  </div>
+
+  <div class="bayes-card">
+    <h3> Posterior probability</h3>
+    <p>
+      The <strong>posterior probability</strong> represents our updated
+      uncertainty after observing the evidence. It is written as
+      \(P(A\mid B)\).
+    </p>
+    <p>
+      The posterior combines the prior and the likelihood. It tells us
+      how plausible a hypothesis is after taking the observed data into
+      account.
+    </p>
+    <p>
+      The posterior becomes the starting point for further Bayesian
+      analysis. If new observations arrive, it can be updated again.
+    </p>
+  </div>
+
+  <h3>How the three components work together</h3>
+
+  <p>
+    Bayesian inference is an updating process:
+  </p>
+
+  <div class="formula">
+    \[
+      \boxed{\text{Posterior}\propto
+      \text{Likelihood}\times\text{Prior}}
+    \]
+  </div>
+
+  <ul>
+    <li>
+      The prior expresses uncertainty before the new evidence.
+    </li>
+    <li>
+      The likelihood measures how well each hypothesis explains the evidence.
+    </li>
+    <li>
+      The posterior combines these two sources of information and is
+      normalized so that its probabilities sum or integrate to one.
+    </li>
+  </ul>
+
+  <p>
+    The posterior is therefore not determined by the data alone: it depends
+    on both the likelihood model and the prior assumptions. This is one of
+    the defining characteristics of Bayesian statistics.
+  </p>
+
+  <!-- MEDICAL TEST EXAMPLE -->
+
+  <h2> Example: Bayesian reasoning in medical testing</h2>
+
+  <p>
+    Consider a hypothetical medical test with the following properties:
+  </p>
+
+  <ul>
+    <li>1% of the population has the disease.</li>
+    <li>The test correctly returns positive for 99% of people with the disease.</li>
+    <li>5% of people without the disease also receive a positive result.</li>
+  </ul>
+
+  <p>
+    Let D represent the event that a person has the disease and + represent
+    a positive test result.
+  </p>
+
+  <table>
+    <tr><th>Quantity</th><th>Probability</th><th>Interpretation</th></tr>
+    <tr><td>\(P(D)\)</td><td>0.01</td><td>Prior probability</td></tr>
+    <tr><td>\(P(+\mid D)\)</td><td>0.99</td><td>Sensitivity</td></tr>
+    <tr><td>\(P(+\mid D^c)\)</td><td>0.05</td><td>False positive rate</td></tr>
+  </table>
+
+  <p>
+    We want to calculate the probability that a person actually has the
+    disease given that the test is positive.
+  </p>
+
+  <div class="formula">
+    \[
+      P(D\mid +)=
+      \frac{P(+\mid D)P(D)}
+      {P(+\mid D)P(D)+P(+\mid D^c)P(D^c)}
+    \]
+  </div>
+
+  <p>Substituting the values:</p>
+
+  <div class="formula">
+    \[
+      P(D\mid +)=
+      \frac{0.99\cdot0.01}
+      {0.99\cdot0.01+0.05\cdot0.99}
+      \approx 0.167
+    \]
+  </div>
+
+  <div class="example">
+    <p class="highlight">Conclusion: approximately 16.7%.</p>
+    <p>
+      Despite the high sensitivity of the test, a person with a positive
+      result has only about a 16.7% probability of actually having the
+      disease under these assumptions.
+    </p>
+    <p>
+      The reason is the low prior probability: most people do not have
+      the disease, so false positive results from the much larger
+      disease-free population can outnumber true positives.
+    </p>
+  </div>
+
+  <p>
+    This example illustrates why it is important to distinguish
+    \(P(+\mid D)\), the probability of a positive test given disease,
+    from \(P(D\mid +)\), the probability of disease given a positive test.
+    These are different conditional probabilities.
+  </p>
+
+  <!-- INTERACTIVE BAYES CALCULATOR -->
+
+  <h2> Interactive Bayesian updating</h2>
+
+  <p>
+    The following calculator allows us to modify the prior probability
+    and the likelihoods of observing positive evidence under two competing
+    hypotheses. It then computes the posterior probability.
+  </p>
+
+  <div class="bayes-card">
+    <h3>Bayes' theorem calculator</h3>
+
+    <div class="bayes-controls">
+      <div class="control">
+        <label for="bayesPrior">
+          Prior P(A): <span id="bayesPriorValue">0.20</span>
+        </label>
+        <input id="bayesPrior" type="range" min="0.01" max="0.99"
+          step="0.01" value="0.20">
+      </div>
+
+      <div class="control">
+        <label for="bayesLikeA">
+          Likelihood P(B | A): <span id="bayesLikeAValue">0.85</span>
+        </label>
+        <input id="bayesLikeA" type="range" min="0.01" max="0.99"
+          step="0.01" value="0.85">
+      </div>
+
+      <div class="control">
+        <label for="bayesLikeNotA">
+          Likelihood P(B | not A):
+          <span id="bayesLikeNotAValue">0.10</span>
+        </label>
+        <input id="bayesLikeNotA" type="range" min="0.01" max="0.99"
+          step="0.01" value="0.10">
+      </div>
+    </div>
+
+    <div class="result">
+      <p><strong>Prior probability:</strong> <span id="bayesPriorResult"></span></p>
+      <p><strong>Evidence probability P(B):</strong> <span id="bayesEvidence"></span></p>
+      <p><strong>Posterior probability P(A | B):</strong>
+        <span id="bayesPosterior"></span>
+      </p>
+
+      <label>Prior</label>
+      <div class="bar-track">
+        <div class="bar-fill" id="priorBar"></div>
+      </div>
+
+      <label>Posterior</label>
+      <div class="bar-track">
+        <div class="bar-fill" id="posteriorBar"></div>
+      </div>
+
+      <p id="bayesInterpretation"></p>
+    </div>
+  </div>
+
+  <!-- LIKELIHOOD EXAMPLE -->
+
+  <h2> Example: estimating an unknown probability</h2>
+
+  <p>
+    Bayesian inference is not limited to events such as having a disease.
+    It can also be used to estimate unknown parameters of statistical
+    distributions.
+  </p>
+
+  <p>
+    Suppose we want to estimate the probability \(\theta\) that a coin
+    produces heads. We toss the coin 10 times and observe 8 heads and
+    2 tails.
+  </p>
+
+  <p>
+    Under a Bernoulli model, the likelihood of observing these results,
+    apart from a constant factor, is:
+  </p>
+
+  <div class="formula">
+    \[
+      L(\theta\mid D)\propto\theta^8(1-\theta)^2
+    \]
+  </div>
+
+  <p>
+    This likelihood is largest at \(\theta=0.8\), which is also the
+    maximum likelihood estimate. However, Bayesian inference additionally
+    requires a prior distribution for \(\theta\).
+  </p>
+
+  <h3>Using a Beta prior</h3>
+
+  <p>
+    A convenient prior for a probability parameter is the Beta distribution:
+  </p>
+
+  <div class="formula">
+    \[
+      \theta\sim\operatorname{Beta}(\alpha,\beta)
+    \]
+    \[
+      f(\theta)=
+      \frac{\theta^{\alpha-1}(1-\theta)^{\beta-1}}
+      {B(\alpha,\beta)},\quad 0\lt\theta\lt1
+    \]
+  </div>
+
+  <p>
+    Here \(\alpha\) and \(\beta\) control the shape of the prior.
+    The prior mean is:
+  </p>
+
+  <div class="formula">
+    \[
+      E[\theta]=\frac{\alpha}{\alpha+\beta}
+    \]
+  </div>
+
+  <p>
+    Suppose we choose a uniform prior, which is
+    \(\operatorname{Beta}(1,1)\). After observing 8 heads and 2 tails,
+    the posterior distribution is:
+  </p>
+
+  <div class="formula">
+    \[
+      \theta\mid D\sim\operatorname{Beta}(9,3)
+    \]
+  </div>
+
+  <p>
+    Its posterior mean is:
+  </p>
+
+  <div class="formula">
+    \[
+      E[\theta\mid D]=\frac{9}{12}=0.75
+    \]
+  </div>
+
+  <p>
+    The posterior mean is 0.75, while the maximum likelihood estimate is
+    0.8. The difference arises because the Bayesian estimate incorporates
+    the prior information as well as the observations.
+  </p>
+
+  <div class="example">
+    <p class="highlight">Interpretation</p>
+    <p>
+      The prior does not replace the observed data. Instead, it contributes
+      additional information to the inference. With more observations,
+      the likelihood generally becomes more concentrated, and the data
+      tend to have a greater influence on the posterior.
+    </p>
+  </div>
+
+  <!-- APPLICATIONS -->
+
+  <h2> Applications of priors and likelihood functions</h2>
+
+  <div class="bayes-card">
+    <h3>Medical diagnosis and epidemiology</h3>
+    <p>
+      Prior probabilities can represent disease prevalence, while likelihoods
+      describe the accuracy of diagnostic tests. Bayesian updating provides
+      a way to combine population-level information with an individual's
+      test results.
+    </p>
+    <p><strong>Advantage:</strong> it accounts for the base rate of a condition
+      instead of interpreting a test result in isolation.</p>
+    <p><strong>Limitation:</strong> incorrect prevalence estimates or poorly
+      calibrated test characteristics can produce misleading posterior
+      probabilities.</p>
+  </div>
+
+  <div class="bayes-card">
+    <h3>Machine learning and spam filtering</h3>
+    <p>
+      A spam classifier can estimate the probability that a message is spam
+      given words or other characteristics in the message. Prior probabilities
+      describe how common spam is, while likelihoods describe how frequently
+      particular features occur in spam and non-spam messages.
+    </p>
+    <p><strong>Advantage:</strong> Bayesian models can combine multiple pieces
+      of evidence and can be updated as new data arrive.</p>
+    <p><strong>Limitation:</strong> simplified models, such as naive Bayes,
+      may assume conditional independence between features even when that
+      assumption is unrealistic.</p>
+  </div>
+
+  <div class="bayes-card">
+    <h3>Scientific experiments and parameter estimation</h3>
+    <p>
+      Priors can encode previous scientific findings or plausible parameter
+      ranges. The likelihood describes how probable the experimental results
+      are under different parameter values.
+    </p>
+    <p><strong>Advantage:</strong> Bayesian methods can incorporate previous
+      knowledge and produce complete posterior distributions, allowing
+      uncertainty to be quantified.</p>
+    <p><strong>Limitation:</strong> conclusions can be sensitive to prior
+      choices, particularly when the sample size is small or the data are
+      weakly informative.</p>
+  </div>
+
+  <div class="bayes-card">
+    <h3>Reliability and quality control</h3>
+    <p>
+      Bayesian inference can estimate the probability that a component is
+      defective or that a system has failed, combining previous reliability
+      information with new inspection or sensor data.
+    </p>
+    <p><strong>Advantage:</strong> it supports sequential updating as new
+      measurements become available.</p>
+    <p><strong>Limitation:</strong> the likelihood must adequately describe
+      the failure process. Incorrect assumptions about dependence or changing
+      operating conditions can distort the result.</p>
+  </div>
+
+  <!-- ADVANTAGES AND LIMITATIONS -->
+
+  <h2> Advantages and limitations of Bayesian inference</h2>
+
+  <h3>Advantages</h3>
+  <ul>
+    <li>
+      <strong>Incorporation of prior knowledge:</strong> previous studies,
+      expert knowledge, and scientific constraints can be included explicitly.
+    </li>
+    <li>
+      <strong>Natural updating:</strong> new observations can be incorporated
+      into an existing posterior distribution without starting the analysis
+      from scratch.
+    </li>
+    <li>
+      <strong>Uncertainty quantification:</strong> Bayesian inference produces
+      a posterior distribution rather than only a single point estimate.
+    </li>
+    <li>
+      <strong>Small-sample applications:</strong> informative priors can
+      provide useful regularization when only limited data are available.
+    </li>
+    <li>
+      <strong>Hierarchical modelling:</strong> information can be shared
+      across groups or populations while allowing individual differences.
+    </li>
+  </ul>
+
+  <h3>Limitations</h3>
+  <ul>
+    <li>
+      <strong>Prior sensitivity:</strong> different reasonable priors can
+      lead to different posterior conclusions, especially with little data.
+    </li>
+    <li>
+      <strong>Model misspecification:</strong> a posterior is only as reliable
+      as the likelihood model and its assumptions.
+    </li>
+    <li>
+      <strong>Computational complexity:</strong> complex posterior
+      distributions may require numerical methods such as Markov chain
+      Monte Carlo.
+    </li>
+    <li>
+      <strong>Subjective choices:</strong> selecting a prior can involve
+      judgement, and poorly justified choices can influence conclusions.
+    </li>
+    <li>
+      <strong>Misinterpretation:</strong> a posterior probability is
+      conditional on the chosen model and prior; it is not an absolute
+      guarantee that a hypothesis is true.
+    </li>
+  </ul>
+
+  <h3>How priors influence statistical conclusions</h3>
+
+  <p>
+    The influence of a prior depends on its informativeness and on how much
+    information the data provide. If the prior is concentrated around a
+    particular parameter value, it can pull the posterior toward that value.
+    If the data are abundant and informative, the likelihood will generally
+    dominate and the influence of the prior will decrease.
+  </p>
+
+  <p>
+    For this reason, Bayesian analyses should explain the chosen prior and,
+    when appropriate, include a sensitivity analysis. A sensitivity analysis
+    repeats the inference with alternative plausible priors to determine
+    whether the main conclusions remain stable.
+  </p>
+
+  <!-- CONCLUSION -->
+
+  <h2> Final conclusions</h2>
+
+  <div class="bayes-card">
+    <p>
+      Conditional probability is a fundamental concept connecting probability
+      theory and statistics. It allows us to reason about events and random
+      variables when some information is already available. It is also the
+      mathematical foundation of Bayes' theorem.
+    </p>
+
+    <p>
+      Bayesian inference uses three central components: the prior, the
+      likelihood, and the posterior. The prior represents uncertainty before
+      observing new data; the likelihood measures how compatible the data are
+      with different hypotheses or parameter values; and the posterior
+      expresses the updated uncertainty after combining both.
+    </p>
+
+    <p>
+      This updating mechanism is especially useful when information arrives
+      sequentially, when previous scientific knowledge is available, or when
+      uncertainty itself is an important part of the statistical result.
+      It provides a coherent framework for diagnosis, prediction, parameter
+      estimation, and decision-making.
+    </p>
+
+    <p>
+      However, Bayesian conclusions are conditional on the prior and the
+      statistical model. A carefully selected prior can improve estimation,
+      while an unsuitable prior or likelihood can lead to misleading results.
+      Consequently, good Bayesian practice requires transparent assumptions,
+      an appropriate model, and sensitivity analysis.
+    </p>
+
+    <p>
+      Ultimately, Bayesian inference does not simply calculate probabilities
+      from data: it provides a systematic way to combine existing knowledge
+      with new evidence and to update our uncertainty as learning progresses.
+    </p>
+  </div>
+</section>
+
+<script>
+(function () {
+  // Conditional probability calculator
+  const cpB = document.getElementById("cpB");
+  const cpI = document.getElementById("cpIntersection");
+
+  function updateConditional() {
+    const b = Number(cpB.value);
+    const maxIntersection = Math.min(b, 1);
+
+    cpI.max = maxIntersection.toFixed(2);
+
+    if (Number(cpI.value) > maxIntersection) {
+      cpI.value = maxIntersection.toFixed(2);
+    }
+
+    const intersection = Number(cpI.value);
+    const result = b > 0 ? intersection / b : 0;
+
+    document.getElementById("cpBValue").textContent = b.toFixed(2);
+    document.getElementById("cpIntersectionValue").textContent =
+      intersection.toFixed(2);
+    document.getElementById("cpResult").textContent =
+      "P(A | B) = " + result.toFixed(4) +
+      " (" + (result * 100).toFixed(2) + "%)";
+    document.getElementById("cpBar").style.width =
+      (result * 100) + "%";
+  }
+
+  cpB.addEventListener("input", updateConditional);
+  cpI.addEventListener("input", updateConditional);
+  updateConditional();
+
+  // Bayes' theorem calculator
+  const prior = document.getElementById("bayesPrior");
+  const likeA = document.getElementById("bayesLikeA");
+  const likeNotA = document.getElementById("bayesLikeNotA");
+
+  function updateBayes() {
+    const pA = Number(prior.value);
+    const pBgivenA = Number(likeA.value);
+    const pBgivenNotA = Number(likeNotA.value);
+
+    const pNotA = 1 - pA;
+
+    const pB =
+      pBgivenA * pA +
+      pBgivenNotA * pNotA;
+
+    const posterior =
+      (pBgivenA * pA) / pB;
+
+    document.getElementById("bayesPriorValue").textContent =
+      pA.toFixed(2);
+    document.getElementById("bayesLikeAValue").textContent =
+      pBgivenA.toFixed(2);
+    document.getElementById("bayesLikeNotAValue").textContent =
+      pBgivenNotA.toFixed(2);
+
+    document.getElementById("bayesPriorResult").textContent =
+      (pA * 100).toFixed(2) + "%";
+
+    document.getElementById("bayesEvidence").textContent =
+      pB.toFixed(4);
+
+    document.getElementById("bayesPosterior").textContent =
+      (posterior * 100).toFixed(2) + "%";
+
+    document.getElementById("priorBar").style.width =
+      (pA * 100) + "%";
+
+    document.getElementById("posteriorBar").style.width =
+      (posterior * 100) + "%";
+
+    let interpretation;
+
+    if (posterior > pA) {
+      interpretation =
+        "The observed evidence increases the probability of hypothesis A.";
+    } else if (posterior < pA) {
+      interpretation =
+        "The observed evidence decreases the probability of hypothesis A.";
+    } else {
+      interpretation =
+        "The observed evidence does not change the probability of hypothesis A.";
+    }
+
+    document.getElementById("bayesInterpretation").textContent =
+      interpretation;
+  }
+
+  [prior, likeA, likeNotA].forEach(function (element) {
+    element.addEventListener("input", updateBayes);
+  });
+
+  updateBayes();
+})();
+</script>
+
+<footer>
+    Probability Theory and Statistical Inference
+</footer>
+</div>
+
+<script>
+// ----------------------------------------------------
+// Random number generators
+// ----------------------------------------------------
+
+function normalRandom() {
+    let u = 0;
+    let v = 0;
+
+    while (u === 0) u = Math.random();
+    while (v === 0) v = Math.random();
+
+    return Math.sqrt(-2 * Math.log(u)) *
+        Math.cos(2 * Math.PI * v);
+}
+
+function generateObservation(distribution) {
+    if (distribution === "normal") {
+        return normalRandom();
+    }
+
+    if (distribution === "uniform") {
+        return (Math.random() * 2 - 1) * Math.sqrt(3);
+    }
+
+    if (distribution === "exponential") {
+        return -Math.log(1 - Math.random());
+    }
+
+    return 0;
+}
+
+// ----------------------------------------------------
+// Theoretical parameters
+// ----------------------------------------------------
+
+function getParameters(distribution) {
+    if (distribution === "normal") {
+        return { mean: 0, variance: 1 };
+    }
+
+    if (distribution === "uniform") {
+        return { mean: 0, variance: 1 };
+    }
+
+    return { mean: 1, variance: 1 };
+}
+
+// ----------------------------------------------------
+// Simulation
+// ----------------------------------------------------
+
+function runSimulation() {
+    const n = Number(document.getElementById("sampleSize").value);
+    const repetitions = Number(document.getElementById("experiments").value);
+    const distribution = document.getElementById("distribution").value;
+
+    const { mean: mu, variance: variance } =
+        getParameters(distribution);
+
+    const sigma = Math.sqrt(variance);
+
+    const sampleMeans = [];
+    const standardizedSums = [];
+
+    for (let experiment = 0; experiment < repetitions; experiment++) {
+        let sum = 0;
+
+        for (let i = 0; i < n; i++) {
+            sum += generateObservation(distribution);
+        }
+
+        const average = sum / n;
+        const standardized =
+            (sum - n * mu) / (sigma * Math.sqrt(n));
+
+        sampleMeans.push(average);
+        standardizedSums.push(standardized);
+    }
+
+    const averageOfMeans =
+        sampleMeans.reduce((a, b) => a + b, 0) / repetitions;
+
+    const empiricalVariance =
+        sampleMeans.reduce(
+            (sum, x) => sum + Math.pow(x - averageOfMeans, 2), 0
+        ) / repetitions;
+
+    const empiricalSE = Math.sqrt(empiricalVariance);
+
+    const meanZ =
+        standardizedSums.reduce((a, b) => a + b, 0) / repetitions;
+
+    const varianceZ =
+        standardizedSums.reduce(
+            (sum, x) => sum + Math.pow(x - meanZ, 2), 0
+        ) / repetitions;
+
+    const rmse = Math.sqrt(
+        sampleMeans.reduce(
+            (sum, x) => sum + Math.pow(x - mu, 2), 0
+        ) / repetitions
+    );
+
+    document.getElementById("simulationResults").style.display = "block";
+
+    document.getElementById("simulationMetrics").innerHTML = `
+        <div class="metric">
+            <div class="metric-label">Theoretical mean</div>
+            <div class="metric-value">${mu.toFixed(4)}</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-label">Empirical mean of sample means</div>
+            <div class="metric-value">${averageOfMeans.toFixed(4)}</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-label">Theoretical standard error</div>
+            <div class="metric-value">${(sigma / Math.sqrt(n)).toFixed(4)}</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-label">Empirical standard error</div>
+            <div class="metric-value">${empiricalSE.toFixed(4)}</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-label">RMSE of sample mean</div>
+            <div class="metric-value">${rmse.toFixed(4)}</div>
+        </div>
+
+        <div class="metric">
+            <div class="metric-label">Variance of standardized sums</div>
+            <div class="metric-value">${varianceZ.toFixed(4)}</div>
+        </div>
+    `;
+
+    drawHistogram(
+        "meansChart",
+        sampleMeans,
+        mu,
+        sigma / Math.sqrt(n),
+        "Sample means"
+    );
+
+    drawHistogram(
+        "standardChart",
+        standardizedSums,
+        0,
+        1,
+        "Standardized sums"
+    );
+
+    document.getElementById("simulationInterpretation").innerHTML = `
+        <p>
+            The experiment generated ${repetitions} independent
+            samples, each containing ${n} observations from the
+            selected distribution.
+        </p>
+
+        <p>
+            The empirical mean of the sample averages is
+            ${averageOfMeans.toFixed(4)}, while the theoretical
+            mean is ${mu.toFixed(4)}.
+            This illustrates the Law of Large Numbers:
+            sample averages tend to concentrate around the
+            population mean as the sample size increases.
+        </p>
+
+        <p>
+            The theoretical standard error is
+            ${ (sigma / Math.sqrt(n)).toFixed(4) }.
+            The empirical standard error is
+            ${empiricalSE.toFixed(4)}.
+            Their comparison illustrates the inverse
+            square-root relationship between sample size
+            and the variability of the sample mean.
+        </p>
+
+        <p>
+            The standardized sums have empirical mean
+            ${meanZ.toFixed(4)} and empirical variance
+            ${varianceZ.toFixed(4)}.
+            The Central Limit Theorem predicts that their
+            distribution approaches a standard normal
+            distribution as n grows.
+        </p>
+
+        <p>
+            The simulation provides numerical evidence
+            for these theoretical results. Finite samples
+            will still show random fluctuations, and the
+            speed of convergence depends on the original
+            distribution.
+        </p>
+    `;
+}
+
+// ----------------------------------------------------
+// Histogram drawing
+// ----------------------------------------------------
+
+function drawHistogram(canvasId, values, center, scale, title) {
+    const canvas = document.getElementById(canvasId);
+    const ctx = canvas.getContext("2d");
+
+    const rect = canvas.getBoundingClientRect();
+    const dpr = window.devicePixelRatio || 1;
+
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+
+    ctx.scale(dpr, dpr);
+
+    const width = rect.width;
+    const height = rect.height;
+
+    const left = 48;
+    const right = 15;
+    const top = 20;
+    const bottom = 40;
+
+    const plotW = width - left - right;
+    const plotH = height - top - bottom;
+
+    const min = Math.min(...values);
+    const max = Math.max(...values);
+
+    const range = max - min || 1;
+    const bins = 30;
+    const counts = Array(bins).fill(0);
+
+    values.forEach(value => {
+        let index = Math.floor((value - min) / range * bins);
+        index = Math.min(bins - 1, Math.max(0, index));
+        counts[index]++;
+    });
+
+    const maxCount = Math.max(...counts, 1);
+
+    ctx.clearRect(0, 0, width, height);
+
+    ctx.font = "11px Arial";
+    ctx.fillStyle = "#526b80";
+    ctx.strokeStyle = "#d5e1ec";
+    ctx.lineWidth = 1;
+
+    // Horizontal grid
+    for (let i = 0; i <= 4; i++) {
+        const y = top + plotH * i / 4;
+
+        ctx.beginPath();
+        ctx.moveTo(left, y);
+        ctx.lineTo(width - right, y);
+        ctx.stroke();
+
+        ctx.fillText(
+            Math.round(maxCount * (1 - i / 4)),
+            7,
+            y + 4
+        );
+    }
+
+    // Bars
+    const barWidth = plotW / bins;
+
+    counts.forEach((count, i) => {
+        const barHeight = count / maxCount * plotH;
+        const x = left + i * barWidth;
+        const y = top + plotH - barHeight;
+
+        ctx.fillStyle = "#7396b4";
+        ctx.fillRect(
+            x + 1,
+            y,
+            Math.max(1, barWidth - 2),
+            barHeight
+        );
+    });
+
+    // Reference center
+    if (center >= min && center <= max) {
+        const centerX = left + (center - min) / range * plotW;
+
+        ctx.strokeStyle = "#29445c";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, top);
+        ctx.lineTo(centerX, top + plotH);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+    }
+
+    // Axis labels
+    ctx.fillStyle = "#526b80";
+    ctx.fillText(min.toFixed(2), left, height - 12);
+    ctx.fillText(max.toFixed(2), width - right - 35, height - 12);
+
+    ctx.fillText(title, left, 13);
+}
+
+// ----------------------------------------------------
+// Reset
+// ----------------------------------------------------
+
+function resetSimulation() {
+    document.getElementById("simulationResults").style.display = "none";
+
+    ["meansChart", "standardChart"].forEach(id => {
+        const canvas = document.getElementById(id);
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+}
+</script>
+
+
+
+
+
+</body>
+</html>
