@@ -1,0 +1,1541 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Correlation and Linear Regression</title>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 30px 18px;
+  background: #eaf1f7;
+  color: #263b50;
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.7;
+}
+
+.container {
+  width: 100%;
+  max-width: 1250px;
+  margin: auto;
+}
+
+h1, h2, h3 {
+  color: #29445c;
+}
+
+h1 {
+  font-size: 2.3rem;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+h2 {
+  font-size: 2rem;
+  margin-top: 45px;
+  border-bottom: 2px solid #d5e1ec;
+  padding-bottom: 8px;
+}
+
+h3 {
+  font-size: 1.4rem;
+  margin-top: 25px;
+}
+
+p {
+  margin: 13px 0;
+}
+
+.intro {
+  text-align: center;
+  max-width: 900px;
+  margin: 0 auto 30px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #d5e1ec;
+  border-radius: 12px;
+  padding: 24px;
+  margin: 22px 0;
+  box-shadow: 0 3px 10px rgba(38,59,80,0.05);
+}
+
+.formula {
+  background: white;
+  border: 1px solid #d5e1ec;
+  border-left: 4px solid #3b617f;
+  border-radius: 8px;
+  padding: 18px;
+  margin: 20px 0;
+  text-align: center;
+  overflow-x: auto;
+}
+
+.example {
+  background: #f5f9fc;
+  border: 1px solid #d5e1ec;
+  border-radius: 9px;
+  padding: 18px;
+  margin: 18px 0;
+}
+
+.highlight {
+  color: #245d8c;
+  font-weight: bold;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px 0;
+}
+
+nav a {
+  text-decoration: none;
+  color: #245d8c;
+  background: white;
+  border: 1px solid #d5e1ec;
+  border-radius: 7px;
+  padding: 9px 14px;
+}
+
+nav a:hover {
+  background: #edf5fb;
+}
+
+textarea {
+  width: 100%;
+  min-height: 150px;
+  padding: 13px;
+  border: 1px solid #bdcddd;
+  border-radius: 8px;
+  font-family: monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  resize: vertical;
+}
+
+button {
+  background: #3b617f;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 20px;
+  font-size: 15px;
+  cursor: pointer;
+  margin: 8px 5px 8px 0;
+}
+
+button:hover {
+  background: #29445c;
+}
+
+.secondary {
+  background: #71879a;
+}
+
+.secondary:hover {
+  background: #526b80;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 18px 0;
+  background: white;
+}
+
+th, td {
+  border: 1px solid #d5e1ec;
+  padding: 10px;
+  text-align: center;
+}
+
+th {
+  background: #edf3f8;
+  color: #29445c;
+}
+
+.result-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 15px;
+  margin: 20px 0;
+}
+
+.metric {
+  background: #f5f9fc;
+  border: 1px solid #d5e1ec;
+  border-radius: 9px;
+  padding: 16px;
+}
+
+.metric .value {
+  display: block;
+  font-size: 1.5rem;
+  color: #245d8c;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.plot-wrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  background: #fff;
+  border: 1px solid #d5e1ec;
+  border-radius: 8px;
+}
+
+.error {
+  color: #a52c2c;
+  background: #fff1f1;
+  padding: 12px;
+  border-radius: 7px;
+  display: none;
+  margin-top: 12px;
+}
+
+.small {
+  font-size: 0.9rem;
+  color: #5b7083;
+}
+
+@media(max-width: 650px) {
+  body {
+    padding: 15px 10px;
+  }
+
+  .card {
+    padding: 15px;
+  }
+
+  h1 {
+    font-size: 1.8rem;
+  }
+
+  h2 {
+    font-size: 1.6rem;
+  }
+
+  table {
+    font-size: 0.85rem;
+  }
+}
+</style>
+</head>
+
+<body>
+<main class="container">
+
+<h1>Correlation and Linear Regression</h1>
+
+<p class="intro">
+  Understanding the relationship between two variables through
+  correlation, regression lines, and the mathematical properties
+  of independence.
+</p>
+
+<nav>
+  <a href="#correlation">Correlation</a>
+  <a href="#regression">Regression</a>
+  <a href="#calculator">Dataset calculator</a>
+  <a href="#relationship">Relationship with r</a>
+  <a href="#independence">Independence proof</a>
+  <a href="#conclusions">Conclusions</a>
+</nav>
+
+<!-- SECTION 1 -->
+
+<section id="correlation">
+<h2> The concept of correlation</h2>
+
+<p>
+  When studying two statistical variables, we are often interested
+  in understanding whether changes in one variable are associated
+  with changes in the other.
+</p>
+
+<p>
+  For example, we may investigate the relationship between:
+</p>
+
+<ul>
+  <li>Hours spent studying and examination scores.</li>
+  <li>Temperature and electricity consumption.</li>
+  <li>Advertising expenditure and product sales.</li>
+  <li>Height and weight of individuals.</li>
+</ul>
+
+<p>
+  <strong>Correlation</strong> measures the strength and direction
+  of the linear relationship between two quantitative variables.
+  The most commonly used measure is the Pearson correlation
+  coefficient, denoted by \(r\).
+</p>
+
+<div class="formula">
+  \[
+    r =
+    \frac{\operatorname{Cov}(X,Y)}
+    {\sigma_X\sigma_Y}
+  \]
+</div>
+
+<p>
+  For a dataset containing \(n\) paired observations
+  \((x_1,y_1),\ldots,(x_n,y_n)\), the sample correlation coefficient is:
+</p>
+
+<div class="formula">
+  \[
+    r =
+    \frac{
+      \sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})
+    }{
+      \sqrt{
+        \sum_{i=1}^{n}(x_i-\bar{x})^2
+        \sum_{i=1}^{n}(y_i-\bar{y})^2
+      }
+    }
+  \]
+</div>
+
+<p>
+  The correlation coefficient always belongs to the interval
+  \([-1,1]\), provided both variables have nonzero variance.
+</p>
+
+<table>
+  <tr>
+    <th>Correlation</th>
+    <th>Interpretation</th>
+  </tr>
+  <tr>
+    <td>\(r=1\)</td>
+    <td>Perfect positive linear relationship.</td>
+  </tr>
+  <tr>
+    <td>\(0&lt;r&lt;1\)</td>
+    <td>Positive linear relationship.</td>
+  </tr>
+  <tr>
+    <td>\(r=0\)</td>
+    <td>No linear correlation.</td>
+  </tr>
+  <tr>
+    <td>\(-1&lt;r&lt;0\)</td>
+    <td>Negative linear relationship.</td>
+  </tr>
+  <tr>
+    <td>\(r=-1\)</td>
+    <td>Perfect negative linear relationship.</td>
+  </tr>
+</table>
+
+<p>
+  A positive correlation means that larger values of one variable
+  tend to be associated with larger values of the other. A negative
+  correlation means that larger values of one variable tend to be
+  associated with smaller values of the other.
+</p>
+
+<div class="example">
+  <strong>Important distinction:</strong>
+  Correlation measures linear association, not causation. A strong
+  correlation does not prove that one variable causes changes in
+  the other. Furthermore, a correlation equal to zero does not
+  necessarily imply that the variables are independent or unrelated:
+  they may have a nonlinear relationship.
+</div>
+
+<h3>Visual interpretation</h3>
+
+<p>
+  The following interactive visualization illustrates how the
+  direction and strength of a linear relationship affect correlation.
+</p>
+
+<LearningViz type_id="CORRELATION" initial_values={{"pattern":"positive"}} locale_override="en"/>
+
+</section>
+
+<!-- SECTION 2 -->
+
+<section id="regression">
+<h2> Regression and its relationship with correlation</h2>
+
+<p>
+  While correlation measures the strength and direction of a linear
+  association, <strong>linear regression</strong> provides an equation
+  that describes the relationship between two variables.
+</p>
+
+<p>
+  Regression is commonly used to estimate or predict the value of
+  one variable using information about another.
+</p>
+
+<p>
+  Given two variables \(X\) and \(Y\), we can calculate two different
+  regression lines:
+</p>
+
+<ul>
+  <li>The regression of \(Y\) on \(X\), used to predict \(Y\) from \(X\).</li>
+  <li>The regression of \(X\) on \(Y\), used to predict \(X\) from \(Y\).</li>
+</ul>
+
+<h3> Regression of Y on X</h3>
+
+<p>
+  We want to find the straight line that best approximates the
+  relationship between \(X\) and \(Y\):
+</p>
+
+<div class="formula">
+  \[
+    \hat{Y}=a+bX
+  \]
+</div>
+
+<p>
+  The coefficients \(a\) and \(b\) are determined using the
+  <strong>least squares method</strong>. The method minimizes the
+  sum of the squared vertical differences between observed values
+  and predicted values.
+</p>
+
+<div class="formula">
+  \[
+    S(a,b)=\sum_{i=1}^{n}
+    [y_i-(a+bx_i)]^2
+  \]
+</div>
+
+<p>
+  To find the minimum, we calculate the partial derivatives with
+  respect to \(a\) and \(b\), and set them equal to zero.
+</p>
+
+<div class="formula">
+  \[
+    \frac{\partial S}{\partial a}
+    =-2\sum_{i=1}^{n}(y_i-a-bx_i)=0
+  \]
+  \[
+    \frac{\partial S}{\partial b}
+    =-2\sum_{i=1}^{n}x_i(y_i-a-bx_i)=0
+  \]
+</div>
+
+<p>
+  Solving these normal equations gives:
+</p>
+
+<div class="formula">
+  \[
+    \boxed{
+      b_{Y|X}=
+      \frac{
+        \sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})
+      }{
+        \sum_{i=1}^{n}(x_i-\bar{x})^2
+      }
+    }
+  \]
+  \[
+    \boxed{a=\bar{y}-b_{Y|X}\bar{x}}
+  \]
+</div>
+
+<p>
+  Therefore, the regression line of \(Y\) on \(X\) is:
+</p>
+
+<div class="formula">
+  \[
+    \boxed{\hat{Y}=\bar{y}
+    +b_{Y|X}(X-\bar{x})}
+  \]
+</div>
+
+<h3> Regression of X on Y</h3>
+
+<p>
+  We can reverse the roles of the variables and estimate \(X\)
+  using \(Y\). The regression line becomes:
+</p>
+
+<div class="formula">
+  \[
+    \hat{X}=c+dY
+  \]
+</div>
+
+<p>
+  Applying the same least squares procedure, we obtain:
+</p>
+
+<div class="formula">
+  \[
+    \boxed{
+      d_{X|Y}=
+      \frac{
+        \sum_{i=1}^{n}(x_i-\bar{x})(y_i-\bar{y})
+      }{
+        \sum_{i=1}^{n}(y_i-\bar{y})^2
+      }
+    }
+  \]
+  \[
+    \boxed{c=\bar{x}-d_{X|Y}\bar{y}}
+  \]
+</div>
+
+<p>
+  Thus, the regression line of \(X\) on \(Y\) is:
+</p>
+
+<div class="formula">
+  \[
+    \boxed{\hat{X}=\bar{x}
+    +d_{X|Y}(Y-\bar{y})}
+  \]
+</div>
+
+<div class="example">
+  <strong>Why are there two regression lines?</strong>
+  The two lines solve different prediction problems. Regression
+  of \(Y\) on \(X\) minimizes vertical squared errors, whereas
+  regression of \(X\) on \(Y\) minimizes horizontal squared errors.
+  Consequently, the two lines are generally different.
+</div>
+
+<h3> Geometric interpretation</h3>
+
+<p>
+  Both regression lines pass through the point of averages:
+</p>
+
+<div class="formula">
+  \[
+    (\bar{x},\bar{y})
+  \]
+</div>
+
+<p>
+  The regression line of \(Y\) on \(X\) describes how the predicted
+  value of \(Y\) changes as \(X\) changes. The regression line of
+  \(X\) on \(Y\) describes the opposite prediction.
+</p>
+
+<LearningViz type_id="LEAST_SQUARE_REGRESSION" initial_values={{"fitMode":"with_intercept"}} locale_override="en"/>
+
+</section>
+
+<!-- SECTION 3 -->
+
+<section id="calculator">
+<h2> Interactive regression calculator</h2>
+
+<p>
+  We can now apply these formulas to an arbitrary dataset.
+  Enter pairs of numerical observations, one pair per line,
+  separated by a comma, space, or semicolon.
+</p>
+
+<div class="card">
+  <h3>Enter your dataset</h3>
+
+  <p class="small">
+    Format: X,Y — for example, 1,2. You need at least two
+    observations and both variables must have nonzero variance.
+  </p>
+
+  <textarea id="dataset">1,2
+2,3
+3,5
+4,4
+5,6
+6,7</textarea>
+
+  <div>
+    <button onclick="calculateRegression()">Calculate regression</button>
+    <button class="secondary" onclick="loadExample()">Load example</button>
+    <button class="secondary" onclick="clearDataset()">Clear</button>
+  </div>
+
+  <div id="error" class="error"></div>
+</div>
+
+<div id="calculationResults" style="display:none">
+
+  <h3> Descriptive statistics</h3>
+
+  <div class="result-grid">
+    <div class="metric">
+      <span>Number of observations</span>
+      <span class="value" id="nResult">-</span>
+    </div>
+    <div class="metric">
+      <span>Mean of X</span>
+      <span class="value" id="meanX">-</span>
+    </div>
+    <div class="metric">
+      <span>Mean of Y</span>
+      <span class="value" id="meanY">-</span>
+    </div>
+    <div class="metric">
+      <span>Covariance (divisor n)</span>
+      <span class="value" id="covariance">-</span>
+    </div>
+  </div>
+
+  <h3> Regression coefficients</h3>
+
+  <table>
+    <tr>
+      <th>Coefficient</th>
+      <th>Value</th>
+      <th>Meaning</th>
+    </tr>
+    <tr>
+      <td>\(a\)</td>
+      <td id="coefA">-</td>
+      <td>Intercept of Y on X</td>
+    </tr>
+    <tr>
+      <td>\(b_{Y|X}\)</td>
+      <td id="coefB">-</td>
+      <td>Slope of Y on X</td>
+    </tr>
+    <tr>
+      <td>\(c\)</td>
+      <td id="coefC">-</td>
+      <td>Intercept of X on Y</td>
+    </tr>
+    <tr>
+      <td>\(d_{X|Y}\)</td>
+      <td id="coefD">-</td>
+      <td>Slope of X on Y</td>
+    </tr>
+  </table>
+
+  <div class="formula">
+    <p><strong>Regression of Y on X</strong></p>
+    <p id="lineYX"></p>
+    <p><strong>Regression of X on Y</strong></p>
+    <p id="lineXY"></p>
+  </div>
+
+  <h3> Correlation coefficient</h3>
+
+  <div class="result-grid">
+    <div class="metric">
+      <span>Pearson correlation r</span>
+      <span class="value" id="rResult">-</span>
+    </div>
+    <div class="metric">
+      <span>Coefficient of determination r²</span>
+      <span class="value" id="rSquared">-</span>
+    </div>
+    <div class="metric">
+      <span>Geometric mean of slopes</span>
+      <span class="value" id="geometricMean">-</span>
+    </div>
+  </div>
+
+  <div class="example">
+    <p><strong>Verification of the relationship:</strong></p>
+    <p id="verification"></p>
+  </div>
+
+  <h3> Scatterplot and regression line</h3>
+
+  <p>
+    The scatterplot displays the observed data points and the
+    regression line of \(Y\) on \(X\).
+  </p>
+
+  <div class="plot-wrap">
+    <canvas id="regressionPlot" width="1000" height="520"></canvas>
+  </div>
+
+  <p class="small">
+    The plotted regression line predicts Y from X. The other
+    regression line is calculated separately because it minimizes
+    horizontal rather than vertical squared errors.
+  </p>
+
+  <h3> Observed and predicted values</h3>
+
+  <div style="overflow-x:auto">
+    <table id="observationsTable">
+      <thead>
+        <tr>
+          <th>Observation</th>
+          <th>X</th>
+          <th>Y</th>
+          <th>Predicted Y</th>
+          <th>Residual</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</div>
+</section>
+
+<!-- SECTION 4 -->
+
+<section id="relationship">
+<h2> Relationship between correlation and regression coefficients</h2>
+
+<p>
+  One of the most important properties of simple linear regression
+  is the relationship between the two regression slopes and the
+  Pearson correlation coefficient.
+</p>
+
+<p>
+  Recall the definitions:
+</p>
+
+<div class="formula">
+  \[
+    b_{Y|X}=\frac{S_{XY}}{S_{XX}}
+    \qquad
+    d_{X|Y}=\frac{S_{XY}}{S_{YY}}
+  \]
+</div>
+
+<p>
+  Where:
+</p>
+
+<ul>
+  <li>
+    \(S_{XY}=\sum(x_i-\bar{x})(y_i-\bar{y})\)
+  </li>
+  <li>
+    \(S_{XX}=\sum(x_i-\bar{x})^2\)
+  </li>
+  <li>
+    \(S_{YY}=\sum(y_i-\bar{y})^2\)
+  </li>
+</ul>
+
+<p>
+  The sample correlation coefficient is:
+</p>
+
+<div class="formula">
+  \[
+    r=\frac{S_{XY}}{\sqrt{S_{XX}S_{YY}}}
+  \]
+</div>
+
+<h3> Proving the relationship</h3>
+
+<p>
+  We multiply the two regression coefficients:
+</p>
+
+<div class="formula">
+  \[
+    b_{Y|X}\cdot d_{X|Y}
+    =
+    \frac{S_{XY}}{S_{XX}}
+    \cdot
+    \frac{S_{XY}}{S_{YY}}
+  \]
+</div>
+
+<p>
+  Simplifying:
+</p>
+
+<div class="formula">
+  \[
+    b_{Y|X}d_{X|Y}
+    =
+    \frac{S_{XY}^2}{S_{XX}S_{YY}}
+  \]
+</div>
+
+<p>
+  On the other hand, squaring the expression for the correlation
+  coefficient gives:
+</p>
+
+<div class="formula">
+  \[
+    r^2=
+    \left(
+    \frac{S_{XY}}{\sqrt{S_{XX}S_{YY}}}
+    \right)^2
+    =
+    \frac{S_{XY}^2}{S_{XX}S_{YY}}
+  \]
+</div>
+
+<p>
+  Therefore:
+</p>
+
+<div class="formula">
+  \[
+    \boxed{r^2=b_{Y|X}\cdot d_{X|Y}}
+  \]
+</div>
+
+<p>
+  Taking the square root:
+</p>
+
+<div class="formula">
+  \[
+    \boxed{|r|=\sqrt{b_{Y|X}d_{X|Y}}}
+  \]
+</div>
+
+<p>
+  Since the two regression slopes always have the same sign as
+  the covariance, the signed correlation coefficient is:
+</p>
+
+<div class="formula">
+  \[
+    \boxed{
+      r=\operatorname{sign}(b_{Y|X})
+      \sqrt{b_{Y|X}d_{X|Y}}
+    }
+  \]
+</div>
+
+<div class="example">
+  <strong>Important mathematical clarification:</strong>
+  The geometric mean of the two slopes gives the absolute value
+  of the correlation coefficient. To obtain the signed value of
+  \(r\), we must preserve the common sign of the slopes.
+  If the covariance is zero, both slopes and the correlation
+  are zero, and the formula gives \(r=0\).
+</div>
+
+<h3> Interpretation of the result</h3>
+
+<ul>
+  <li>
+    If both regression coefficients are positive, the correlation
+    is positive.
+  </li>
+  <li>
+    If both regression coefficients are negative, the correlation
+    is negative.
+  </li>
+  <li>
+    If the product of the slopes is close to zero, the absolute
+    correlation is close to zero.
+  </li>
+  <li>
+    If the product is close to one, the absolute correlation
+    is close to one.
+  </li>
+</ul>
+
+<p>
+  This relationship is useful because it allows us to calculate
+  the correlation coefficient from the two regression slopes.
+</p>
+
+<h3> A further property: the regression lines</h3>
+
+<p>
+  The two regression lines intersect at the point
+  \((\bar{x},\bar{y})\). When the correlation is perfect,
+  \(r=1\) or \(r=-1\), the two regression lines coincide.
+  Otherwise, they are generally distinct.
+</p>
+
+</section>
+
+<!-- SECTION 5 -->
+
+<section id="independence">
+<h2> Independence implies uncorrelation</h2>
+
+<p>
+  We now consider an important theoretical relationship between
+  independence and correlation.
+</p>
+
+<p>
+  Two random variables \(X\) and \(Y\) are independent if knowing
+  the value of one variable provides no information about the
+  probability distribution of the other.
+</p>
+
+<p>
+  Formally, independence means that for every pair of measurable
+  sets \(A\) and \(B\):
+</p>
+
+<div class="formula">
+  \[
+    P(X\in A,\ Y\in B)
+    =
+    P(X\in A)P(Y\in B)
+  \]
+</div>
+
+<p>
+  We want to prove that if X and Y are independent and both have
+  finite second moments, then their covariance is zero.
+</p>
+
+<h3> Definition of covariance</h3>
+
+<p>
+  The covariance between two random variables is defined as:
+</p>
+
+<div class="formula">
+  \[
+    \operatorname{Cov}(X,Y)
+    =
+    E[(X-E[X])(Y-E[Y])]
+  \]
+</div>
+
+<p>
+  Expanding the expression:
+</p>
+
+<div class="formula">
+  \[
+    \operatorname{Cov}(X,Y)
+    =
+    E[XY]-E[X]E[Y]
+  \]
+</div>
+
+<p>
+  Therefore, proving that covariance is zero is equivalent to
+  proving:
+</p>
+
+<div class="formula">
+  \[
+    E[XY]=E[X]E[Y]
+  \]
+</div>
+
+<h3> Proof using independence</h3>
+
+<p>
+  Since X and Y are independent, their joint distribution is the
+  product of their marginal distributions.
+</p>
+
+<p>
+  Consequently, the expectation of their product factorizes:
+</p>
+
+<div class="formula">
+  \[
+    E[XY]
+    =
+    \int_{\mathbb{R}^2}xy\,dP_{X,Y}(x,y)
+  \]
+  \[
+    =
+    \int_{\mathbb{R}^2}xy\,
+    d(P_X\otimes P_Y)(x,y)
+  \]
+</div>
+
+<p>
+  By the product measure property and Fubini's theorem:
+</p>
+
+<div class="formula">
+  \[
+    E[XY]
+    =
+    \left(\int_{\mathbb R}x\,dP_X(x)\right)
+    \left(\int_{\mathbb R}y\,dP_Y(y)\right)
+  \]
+</div>
+
+<p>
+  Hence:
+</p>
+
+<div class="formula">
+  \[
+    \boxed{E[XY]=E[X]E[Y]}
+  \]
+</div>
+
+<p>
+  Substituting into the covariance formula:
+</p>
+
+<div class="formula">
+  \[
+    \operatorname{Cov}(X,Y)
+    =
+    E[XY]-E[X]E[Y]
+  \]
+  \[
+    =E[X]E[Y]-E[X]E[Y]=0
+  \]
+</div>
+
+<div class="example">
+  <p class="highlight">Therefore:</p>
+  <div class="formula">
+    \[
+      \boxed{
+        X\perp Y
+        \quad\Longrightarrow\quad
+        \operatorname{Cov}(X,Y)=0
+      }
+    \]
+  </div>
+  <p>
+    If both variables have positive finite variances, their
+    Pearson correlation is also zero:
+  </p>
+  <div class="formula">
+    \[
+      \boxed{X\perp Y\Longrightarrow r=0}
+    \]
+  </div>
+</div>
+
+<h3> Why the converse is not generally true</h3>
+
+<p>
+  Although independence implies zero covariance, the opposite
+  implication is not true in general.
+</p>
+
+<p>
+  Consider a random variable X uniformly distributed on
+  \([-1,1]\), and define:
+</p>
+
+<div class="formula">
+  \[
+    Y=X^2
+  \]
+</div>
+
+<p>
+  Clearly, Y depends entirely on X. Knowing X determines Y,
+  so the variables cannot be independent.
+</p>
+
+<p>
+  However, their covariance is zero:
+</p>
+
+<div class="formula">
+  \[
+    E[X]=0
+  \]
+  \[
+    E[Y]=E[X^2]=\frac{1}{3}
+  \]
+  \[
+    E[XY]=E[X^3]=0
+  \]
+</div>
+
+<p>
+  Therefore:
+</p>
+
+<div class="formula">
+  \[
+    \operatorname{Cov}(X,Y)
+    =
+    E[XY]-E[X]E[Y]
+    =0-0\cdot\frac13=0
+  \]
+</div>
+
+<div class="example">
+  <strong>Conclusion of the counterexample:</strong>
+  X and Y are dependent, even though their covariance and
+  correlation are zero. This demonstrates that correlation
+  measures linear dependence only, not every possible form
+  of statistical dependence.
+</div>
+
+<h3> Independence versus uncorrelation</h3>
+
+<table>
+  <tr>
+    <th>Independence</th>
+    <th>Uncorrelation</th>
+  </tr>
+  <tr>
+    <td>Describes the full probabilistic relationship.</td>
+    <td>Describes the absence of linear association.</td>
+  </tr>
+  <tr>
+    <td>Implies zero covariance when moments exist.</td>
+    <td>Does not generally imply independence.</td>
+  </tr>
+  <tr>
+    <td>Restricts the joint distribution.</td>
+    <td>Restricts only the covariance.</td>
+  </tr>
+</table>
+
+<p>
+  An important special case occurs when X and Y are jointly
+  normally distributed. For jointly normal random variables,
+  zero covariance does imply independence. This is a special
+  property of the multivariate normal distribution, not a
+  general rule for all random variables.
+</p>
+
+</section>
+
+<!-- SECTION 6 -->
+
+<section id="conclusions">
+<h2> Final conclusions</h2>
+
+<div class="card">
+  <p>
+    Correlation and regression are two closely related tools for
+    studying the relationship between quantitative variables.
+    Correlation summarizes the direction and strength of their
+    linear association, while regression provides equations that
+    can be used to describe and predict one variable from another.
+  </p>
+
+  <p>
+    For a bivariate dataset, two regression lines can be calculated:
+    the regression of Y on X and the regression of X on Y. Both
+    pass through the point of averages, but they generally differ
+    because they minimize errors in different directions.
+  </p>
+
+  <p>
+    The regression coefficients are directly connected to the
+    Pearson correlation coefficient through the identity
+    \(r^2=b_{Y|X}d_{X|Y}\). Consequently, the absolute correlation
+    is the geometric mean of the two regression slopes, while
+    its sign is determined by their common sign.
+  </p>
+
+  <p>
+    Finally, independence is a stronger property than
+    uncorrelation. Independent variables with finite second
+    moments must have zero covariance, but variables with zero
+    covariance may still be dependent through nonlinear
+    relationships.
+  </p>
+
+  <p>
+    These results show why correlation, regression, and
+    independence must be understood together: they describe
+    different aspects of the relationship between random
+    variables and provide complementary tools for statistical
+    analysis.
+  </p>
+</div>
+
+</section>
+
+</main>
+
+<script>
+function calculateRegression() {
+  const errorBox = document.getElementById("error");
+  errorBox.style.display = "none";
+
+  const raw = document.getElementById("dataset").value.trim();
+
+  if (!raw) {
+    showError("Please enter a dataset.");
+    return;
+  }
+
+  const lines = raw.split(/\n/);
+  const data = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trim();
+
+    if (!line) continue;
+
+    const parts = line.split(/[,\s;]+/).filter(Boolean);
+
+    if (parts.length !== 2) {
+      showError("Invalid data on line " + (i + 1) +
+        ". Each line must contain exactly two numbers.");
+      return;
+    }
+
+    const x = Number(parts[0]);
+    const y = Number(parts[1]);
+
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      showError("Invalid numerical value on line " + (i + 1) + ".");
+      return;
+    }
+
+    data.push({x, y});
+  }
+
+  if (data.length < 2) {
+    showError("At least two observations are required.");
+    return;
+  }
+
+  const n = data.length;
+
+  const meanX = data.reduce((s, p) => s + p.x, 0) / n;
+  const meanY = data.reduce((s, p) => s + p.y, 0) / n;
+
+  let Sxx = 0;
+  let Syy = 0;
+  let Sxy = 0;
+
+  data.forEach(p => {
+    const dx = p.x - meanX;
+    const dy = p.y - meanY;
+
+    Sxx += dx * dx;
+    Syy += dy * dy;
+    Sxy += dx * dy;
+  });
+
+  if (Sxx === 0 || Syy === 0) {
+    showError(
+      "Both variables must have nonzero variance to calculate " +
+      "the two regression lines and Pearson correlation."
+    );
+    return;
+  }
+
+  // Regression of Y on X: y = a + b*x
+  const b = Sxy / Sxx;
+  const a = meanY - b * meanX;
+
+  // Regression of X on Y: x = c + d*y
+  const d = Sxy / Syy;
+  const c = meanX - d * meanY;
+
+  // Pearson correlation
+  const r = Sxy / Math.sqrt(Sxx * Syy);
+
+  // Product of the regression coefficients
+  const product = b * d;
+  const geometricMean = Math.sqrt(Math.max(0, product));
+
+  // Covariance using divisor n
+  const covariance = Sxy / n;
+
+  document.getElementById("calculationResults").style.display = "block";
+
+  setText("nResult", n);
+  setText("meanX", format(meanX));
+  setText("meanY", format(meanY));
+  setText("covariance", format(covariance));
+
+  setText("coefA", format(a));
+  setText("coefB", format(b));
+  setText("coefC", format(c));
+  setText("coefD", format(d));
+
+  setText("lineYX",
+    "ŷ = " + format(a) + " + (" + format(b) + ")x");
+
+  setText("lineXY",
+    "x̂ = " + format(c) + " + (" + format(d) + ")y");
+
+  setText("rResult", format(r));
+  setText("rSquared", format(r * r));
+  setText("geometricMean", format(geometricMean));
+
+  const signedGeometricMean =
+    Math.sign(b) * geometricMean;
+
+  setText(
+    "verification",
+    "b × d = " + format(product) +
+    " and r² = " + format(r * r) +
+    ". Therefore |r| = √(b × d) = " +
+    format(geometricMean) +
+    ". Restoring the common sign gives r = " +
+    format(signedGeometricMean) +
+    ". The identity is verified."
+  );
+
+  // Display observed and predicted values
+  const tbody = document.querySelector("#observationsTable tbody");
+  tbody.innerHTML = "";
+
+  data.forEach((p, index) => {
+    const predicted = a + b * p.x;
+    const residual = p.y - predicted;
+
+    const row = document.createElement("tr");
+
+    [
+      index + 1,
+      format(p.x),
+      format(p.y),
+      format(predicted),
+      format(residual)
+    ].forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    tbody.appendChild(row);
+  });
+
+  drawRegressionPlot(data, a, b);
+  
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise([
+      document.getElementById("calculationResults")
+    ]);
+  }
+
+  document.getElementById("calculationResults")
+    .scrollIntoView({behavior: "smooth", block: "start"});
+}
+
+function format(value) {
+  if (Math.abs(value) < 1e-10) value = 0;
+  return Number(value).toFixed(5);
+}
+
+function setText(id, value) {
+  document.getElementById(id).textContent = value;
+}
+
+function showError(message) {
+  const box = document.getElementById("error");
+  box.textContent = message;
+  box.style.display = "block";
+  document.getElementById("calculationResults").style.display = "none";
+}
+
+function loadExample() {
+  document.getElementById("dataset").value =
+`1,2
+2,3
+3,5
+4,4
+5,6
+6,7`;
+
+  calculateRegression();
+}
+
+function clearDataset() {
+  document.getElementById("dataset").value = "";
+  document.getElementById("error").style.display = "none";
+  document.getElementById("calculationResults").style.display = "none";
+}
+
+function drawRegressionPlot(data, a, b) {
+  const canvas = document.getElementById("regressionPlot");
+  const ctx = canvas.getContext("2d");
+
+  const width = canvas.width;
+  const height = canvas.height;
+
+  ctx.clearRect(0, 0, width, height);
+
+  const padding = {
+    left: 80,
+    right: 35,
+    top: 35,
+    bottom: 65
+  };
+
+  const xs = data.map(p => p.x);
+  const ys = data.map(p => p.y);
+
+  let minX = Math.min(...xs);
+  let maxX = Math.max(...xs);
+  let minY = Math.min(...ys);
+  let maxY = Math.max(...ys);
+
+  const predictedAtMin = a + b * minX;
+  const predictedAtMax = a + b * maxX;
+
+  minY = Math.min(minY, predictedAtMin, predictedAtMax);
+  maxY = Math.max(maxY, predictedAtMin, predictedAtMax);
+
+  function paddedRange(min, max) {
+    if (min === max) {
+      return [min - 1, max + 1];
+    }
+    const margin = (max - min) * 0.12;
+    return [min - margin, max + margin];
+  }
+
+  [minX, maxX] = paddedRange(minX, maxX);
+  [minY, maxY] = paddedRange(minY, maxY);
+
+  const plotWidth = width - padding.left - padding.right;
+  const plotHeight = height - padding.top - padding.bottom;
+
+  function px(x) {
+    return padding.left + (x - minX) / (maxX - minX) * plotWidth;
+  }
+
+  function py(y) {
+    return height - padding.bottom -
+      (y - minY) / (maxY - minY) * plotHeight;
+  }
+
+  // Grid
+  ctx.strokeStyle = "#e5edf4";
+  ctx.lineWidth = 1;
+
+  for (let i = 0; i <= 5; i++) {
+    const x = padding.left + i * plotWidth / 5;
+    const y = padding.top + i * plotHeight / 5;
+
+    ctx.beginPath();
+    ctx.moveTo(x, padding.top);
+    ctx.lineTo(x, height - padding.bottom);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(padding.left, y);
+    ctx.lineTo(width - padding.right, y);
+    ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle = "#526b80";
+  ctx.lineWidth = 2;
+
+  ctx.beginPath();
+  ctx.moveTo(padding.left, padding.top);
+  ctx.lineTo(padding.left, height - padding.bottom);
+  ctx.lineTo(width - padding.right, height - padding.bottom);
+  ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle = "#29445c";
+  ctx.font = "16px Arial";
+  ctx.textAlign = "center";
+  ctx.fillText("X", width / 2, height - 15);
+
+  ctx.save();
+  ctx.translate(22, height / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText("Y", 0, 0);
+  ctx.restore();
+
+  // Tick labels
+  ctx.fillStyle = "#526b80";
+  ctx.font = "12px Arial";
+
+  for (let i = 0; i <= 5; i++) {
+    const xValue = minX + i * (maxX - minX) / 5;
+    const yValue = minY + i * (maxY - minY) / 5;
+
+    const x = padding.left + i * plotWidth / 5;
+    const y = height - padding.bottom -
+      i * plotHeight / 5;
+
+    ctx.textAlign = "center";
+    ctx.fillText(xValue.toFixed(2), x, height - padding.bottom + 22);
+
+    ctx.textAlign = "right";
+    ctx.fillText(yValue.toFixed(2), padding.left - 10, y + 4);
+  }
+
+  // Regression line Y on X
+  ctx.strokeStyle = "#d16b46";
+  ctx.lineWidth = 3;
+
+  ctx.beginPath();
+  ctx.moveTo(px(minX), py(a + b * minX));
+  ctx.lineTo(px(maxX), py(a + b * maxX));
+  ctx.stroke();
+
+  // Observations
+  data.forEach(p => {
+    ctx.beginPath();
+    ctx.arc(px(p.x), py(p.y), 6, 0, 2 * Math.PI);
+    ctx.fillStyle = "#3b617f";
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+  });
+
+  // Legend
+  ctx.textAlign = "left";
+  ctx.font = "14px Arial";
+
+  ctx.fillStyle = "#3b617f";
+  ctx.beginPath();
+  ctx.arc(width - 230, 25, 5, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.fillText("Observed data", width - 216, 30);
+
+  ctx.strokeStyle = "#d16b46";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(width - 230, 48);
+  ctx.lineTo(width - 205, 48);
+  ctx.stroke();
+  ctx.fillStyle = "#29445c";
+  ctx.fillText("Regression line", width - 198, 53);
+}
+
+// Calculate the default example on page load
+window.addEventListener("load", calculateRegression);
+</script>
+
+</body>
+</html>
